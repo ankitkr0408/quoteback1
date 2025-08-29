@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es6",
+    "module": "commonjs",
+    "rootDir": "src",
+    "outDir": "dist",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true, //added to remove the error of react-router-dom
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],   // compile all TS files in src
+  "exclude": ["node_modules"]   // ignore node_modules
+}

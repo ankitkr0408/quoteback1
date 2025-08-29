@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h2 { color: #333; }
+    .section { margin-bottom: 30px; }
+    input, button, select { margin: 5px 0; padding: 5px; }
+    .item { border: 1px solid #ccc; padding: 10px; margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>📊 Admin Portal</h1>
+
+  <div id="dashboard">
+    <!-- Quotes Management -->
+    <div class="section">
+      <h2>Quotes Management</h2>
+      <form onsubmit="createQuote(event)">
+        <input type="text" id="quoteText" placeholder="Quote Text" required><br>
+        <input type="text" id="quoteAuthor" placeholder="Author" required><br>
+        <input type="text" id="quoteMood" placeholder="Mood"><br>
+        <button type="submit">Add Quote</button>
+      </form>
+      <div id="quotesList"></div>
+    </div>
+
+    <!-- Moods Management -->
+    <div class="section">
+      <h2>Moods Management</h2>
+      <form onsubmit="createMood(event)">
+        <input type="text" id="moodName" placeholder="Mood Name" required><br>
+        <input type="text" id="moodDescription" placeholder="Description"><br>
+        <button type="submit">Add Mood</button>
+      </form>
+      <div id="moodsList"></div>
+    </div>
+
+    <!-- Analytics -->
+    <div class="section">
+      <h2>Analytics</h2>
+      <div id="analytics"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:5000/api";
+    let token = null; // No login right now
+
+    async function loadQuotes() {
+      const res = await fetch(`${API_BASE}/quotes`);
+      const quotes = await res.json();
+      document.getElementById("quotesList").innerHTML = quotes.map(q => `
+        <div class="item">
+          <b>"${q.text}"</b> - ${q.author} [${q.mood || "No mood"}]
+          <button onclick="deleteQuote('${q._id}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    async function createQuote(e) {
+      e.preventDefault();
+      const text = document.getElementById("quoteText").value;
+      const author = document.getElementById("quoteAuthor").value;
+      const mood = document.getElementById("quoteMood").value;
+
+      await fetch(`${API_BASE}/quotes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, author, mood })
+      });
+      loadQuotes();
+    }
+
+    async function deleteQuote(id) {
+      await fetch(`${API_BASE}/quotes/${id}`, { method: "DELETE" });
+      loadQuotes();
+    }
+
+    async function loadMoods() {
+      const res = await fetch(`${API_BASE}/moods`);
+      const moods = await res.json();
+      document.getElementById("moodsList").innerHTML = moods.map(m => `
+        <div class="item">
+          <b>${m.name}</b>: ${m.description || ""} 
+          <button onclick="deleteMood('${m._id}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    async function createMood(e) {
+      e.preventDefault();
+      const name = document.getElementById("moodName").value;
+      const description = document.getElementById("moodDescription").value;
+
+      await fetch(`${API_BASE}/moods`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, description })
+      });
+      loadMoods();
+    }
+
+    async function deleteMood(id) {
+      await fetch(`${API_BASE}/moods/${id}`, { method: "DELETE" });
+      loadMoods();
+    }
+
+    async function loadAnalytics() {
+      const [quotesRes, moodsRes] = await Promise.all([
+        fetch(`${API_BASE}/quotes`),
+        fetch(`${API_BASE}/moods`)
+      ]);
+      const quotes = await quotesRes.json();
+      const moods = await moodsRes.json();
+
+      document.getElementById("analytics").innerHTML = `
+        <p>Total Quotes: <b>${quotes.length}</b></p>
+        <p>Total Moods: <b>${moods.length}</b></p>
+      `;
+    }
+
+    // Auto load when page opens 
+    loadQuotes();
+    loadMoods();
+    loadAnalytics();
+  </script>
+</body>
+</html>
+// not that much great 
